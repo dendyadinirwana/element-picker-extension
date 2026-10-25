@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Element Picker",
-  "version": "1.8.6",
+  "version": "1.8.7",
   "description": "Pick, inspect, and export any element as HTML, JSX, CSS selector, PNG, or ZIP with real-time computed styles",
   "permissions": [
     "activeTab",
@@ -49,6 +49,8 @@
         "<all_urls>"
       ],
       "js": [
+        "lib/design-tokens.js",
+        "lib/floating-inspector.js",
         "content.js"
       ],
       "css": [

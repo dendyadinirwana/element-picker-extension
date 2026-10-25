@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Element Picker</title>
+  <title>Element Picker &amp; Inspector</title>
   <style>
-    /* ─── Shadcn UI Design Tokens (UI/UX Pro Max) ─────────────────────────── */
+    /* ─── Open Inspector Design System (UI/UX Pro Max) ─────────────────────── */
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -21,6 +21,7 @@
       --card: #ffffff;
       --card-foreground: #09090b;
       --primary: #0284c7;
+      --primary-hover: #0369a1;
       --primary-foreground: #ffffff;
       --primary-subtle: #f0f9ff;
       --primary-border: #bae6fd;
@@ -30,12 +31,31 @@
       --warning: #f59e0b;
       --warning-subtle: #fffbeb;
       --warning-border: #fde68a;
-      --radius-sm: 6px;
+      --warning-text: #92400e;
+      --success: #10b981;
+      --success-subtle: #ecfdf5;
+      --success-border: #a7f3d0;
+      --radius-sm: 5px;
       --radius-md: 8px;
-      --radius-lg: 12px;
+      --radius-lg: 11px;
       --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
       --font-mono: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
       --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+
+      /* Box model tints */
+      --bm-margin-bg: rgba(245, 158, 11, 0.08);
+      --bm-margin-border: rgba(245, 158, 11, 0.5);
+      --bm-margin-label: #b45309;
+      --bm-border-bg: rgba(234, 179, 8, 0.08);
+      --bm-border-border: rgba(234, 179, 8, 0.5);
+      --bm-border-label: #a16207;
+      --bm-padding-bg: rgba(16, 185, 129, 0.08);
+      --bm-padding-border: rgba(16, 185, 129, 0.5);
+      --bm-padding-label: #047857;
+      --bm-content-bg: rgba(2, 132, 199, 0.12);
+      --bm-content-border: rgba(2, 132, 199, 0.5);
+      --bm-content-label: #0284c7;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -48,6 +68,7 @@
         --card: #121215;
         --card-foreground: #f4f4f5;
         --primary: #38bdf8;
+        --primary-hover: #7dd3fc;
         --primary-foreground: #09090b;
         --primary-subtle: rgba(56, 189, 248, 0.12);
         --primary-border: rgba(56, 189, 248, 0.28);
@@ -57,6 +78,23 @@
         --warning: #fbbf24;
         --warning-subtle: rgba(245, 158, 11, 0.15);
         --warning-border: rgba(245, 158, 11, 0.3);
+        --warning-text: #fbbf24;
+        --success: #34d399;
+        --success-subtle: rgba(16, 185, 129, 0.15);
+        --success-border: rgba(16, 185, 129, 0.3);
+
+        --bm-margin-bg: rgba(245, 158, 11, 0.14);
+        --bm-margin-border: rgba(245, 158, 11, 0.6);
+        --bm-margin-label: #fbbf24;
+        --bm-border-bg: rgba(234, 179, 8, 0.14);
+        --bm-border-border: rgba(234, 179, 8, 0.6);
+        --bm-border-label: #fde047;
+        --bm-padding-bg: rgba(16, 185, 129, 0.14);
+        --bm-padding-border: rgba(16, 185, 129, 0.6);
+        --bm-padding-label: #6ee7b7;
+        --bm-content-bg: rgba(56, 189, 248, 0.18);
+        --bm-content-border: rgba(56, 189, 248, 0.6);
+        --bm-content-label: #38bdf8;
       }
     }
 
@@ -74,9 +112,66 @@
       user-select: none;
     }
 
-    /* ─── Header ───────────────────────────────────────────────────────────── */
+    /* ─── Keyboard Focus Rings (A11y) ───────────────────────────────────────── */
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible,
+    .btn-cta-toggle:focus-visible,
+    .btn-snip:focus-visible,
+    .btn-nav-step:focus-visible,
+    .crumb-chip:focus-visible,
+    .btn-icon-subtle:focus-visible,
+    .tokens-select:focus-visible,
+    .btn-token-action:focus-visible,
+    .token-filter-btn:focus-visible,
+    .btn-export:focus-visible,
+    .btn-check-update:focus-visible,
+    .btn-ota-download:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .changelog-header:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    /* ─── Text Selection Scoping ───────────────────────────────────────────── */
+    .inspect-content,
+    .style-grid,
+    .style-cell,
+    .style-val,
+    .tag-badge,
+    .token-meta,
+    .token-name,
+    .token-val {
+      user-select: text;
+    }
+
+    button,
+    select,
+    .btn-cta-toggle,
+    .btn-snip,
+    .btn-nav-step,
+    .crumb-chip,
+    .btn-icon-subtle,
+    .btn-token-action,
+    .token-filter-btn,
+    .btn-export,
+    .btn-check-update,
+    .btn-ota-download,
+    .changelog-header {
+      user-select: none;
+    }
+
+    /* ─── Compact Header ───────────────────────────────────────────────────── */
     .header {
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -92,8 +187,8 @@
     }
 
     .brand-icon {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: var(--radius-sm);
       object-fit: contain;
     }
@@ -127,10 +222,10 @@
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .main-content::-webkit-scrollbar {
@@ -172,7 +267,7 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 600;
-      color: var(--warning);
+      color: var(--warning-text);
     }
 
     .ota-desc {
@@ -207,26 +302,13 @@
     }
 
     .ota-desc-bullet {
-      color: var(--warning);
+      color: var(--warning-text);
       font-weight: bold;
       flex-shrink: 0;
     }
 
-    .ota-desc code {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      background: rgba(0,0,0,0.06);
-      padding: 1px 4px;
-      border-radius: 3px;
-    }
-
-    .ota-actions {
-      display: flex;
-      gap: 6px;
-    }
-
     .btn-ota-download {
-      flex: 1;
+      width: 100%;
       padding: 6px 10px;
       background: var(--warning);
       color: #000000;
@@ -247,24 +329,23 @@
       opacity: 0.9;
     }
 
-    /* ─── Primary Controls Card ────────────────────────────────────────────── */
+    /* ─── Primary Controls Strip ───────────────────────────────────────────── */
     .controls-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       height: fit-content;
       flex-shrink: 0;
       box-shadow: var(--shadow-sm);
     }
 
-    /* Clear dynamic CTA Button */
     .btn-cta-toggle {
       width: 100%;
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: var(--radius-md);
       border: 1px solid var(--primary);
       background: var(--primary);
@@ -299,6 +380,8 @@
       background: rgba(255, 255, 255, 0.2);
       padding: 2px 7px;
       border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-weight: 600;
     }
 
     .status-dot {
@@ -311,7 +394,7 @@
 
     .btn-snip {
       width: 100%;
-      padding: 8px 12px;
+      padding: 7px 12px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background: var(--background);
@@ -329,10 +412,11 @@
 
     .btn-snip:hover {
       background: var(--muted);
-      border-color: #cbd5e1;
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
-    /* ─── Section Card Generic ─────────────────────────────────────────────── */
+    /* ─── Section Card Generic (Hug Content) ───────────────────────────────── */
     .section-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -347,12 +431,18 @@
     }
 
     .section-header {
-      padding: 9px 12px;
+      padding: 8px 12px;
       background: var(--muted);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .section-title {
@@ -363,22 +453,42 @@
       letter-spacing: 0.4px;
     }
 
+    .tab-status-pill {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      color: var(--muted-foreground);
+      background: var(--background);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-weight: 500;
+    }
+
     .inspect-empty {
-      padding: 22px 16px;
+      padding: 24px 16px;
       text-align: center;
       color: var(--muted-foreground);
       font-size: 11px;
-      line-height: 1.4;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-icon-wrap {
+      font-size: 24px;
+      opacity: 0.7;
     }
 
     .inspect-content {
-      padding: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    /* ─── Breadcrumbs Bar in Sidebar ───────────────────────────────────────── */
+    /* ─── Breadcrumbs Bar ──────────────────────────────────────────────────── */
     .breadcrumbs-container {
       display: flex;
       flex-direction: column;
@@ -386,7 +496,7 @@
       background: var(--muted);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 8px;
+      padding: 7px 8px;
     }
 
     .breadcrumbs-trail {
@@ -394,12 +504,14 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 4px;
+      max-height: 80px;
+      overflow-y: auto;
     }
 
     .crumb-chip {
       font-family: var(--font-mono);
       font-size: 10px;
-      padding: 3px 6px;
+      padding: 2px 6px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--background);
@@ -415,6 +527,7 @@
     .crumb-chip:hover {
       border-color: var(--primary);
       color: var(--primary);
+      background: var(--primary-subtle);
     }
 
     .crumb-chip.active {
@@ -434,7 +547,7 @@
       display: flex;
       gap: 5px;
       border-top: 1px dashed var(--border);
-      padding-top: 6px;
+      padding-top: 5px;
     }
 
     .btn-nav-step {
@@ -462,7 +575,7 @@
     }
 
     .btn-nav-step:disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       cursor: not-allowed;
     }
 
@@ -476,9 +589,130 @@
       border-radius: var(--radius-sm);
       word-break: break-all;
       font-weight: 600;
+      display: inline-block;
     }
 
-    /* ─── Deep Computed Metrics (3 Groups) ─────────────────────────────────── */
+    /* ─── Open Inspector Visual Box Model ──────────────────────────────────── */
+    .box-model-card {
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .box-model-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted-foreground);
+    }
+
+    .box-model-diagram {
+      width: 100%;
+      box-sizing: border-box;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      user-select: text;
+    }
+
+    .bm-box {
+      position: relative;
+      box-sizing: border-box;
+      border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+    }
+
+    .bm-margin {
+      background: var(--bm-margin-bg);
+      border: 1px dashed var(--bm-margin-border);
+      padding: 16px 22px;
+    }
+
+    .bm-border {
+      background: var(--bm-border-bg);
+      border: 1px solid var(--bm-border-border);
+      padding: 16px 22px;
+    }
+
+    .bm-padding {
+      background: var(--bm-padding-bg);
+      border: 1px dashed var(--bm-padding-border);
+      padding: 15px 20px;
+    }
+
+    .bm-content {
+      background: var(--bm-content-bg);
+      border: 1px solid var(--bm-content-border);
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+      border-radius: 3px;
+    }
+
+    .bm-label {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 8.5px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      text-transform: lowercase;
+      pointer-events: none;
+    }
+
+    .bm-label-margin { color: var(--bm-margin-label); }
+    .bm-label-border { color: var(--bm-border-label); }
+    .bm-label-padding { color: var(--bm-padding-label); }
+
+    .bm-val {
+      position: absolute;
+      font-size: 9.5px;
+      color: var(--foreground);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .bm-top {
+      top: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .bm-bottom {
+      bottom: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .bm-left {
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .bm-right {
+      right: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .bm-center {
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    /* ─── Computed Metrics Grid ────────────────────────────────────────────── */
     .metrics-group-label {
       font-size: 9px;
       font-weight: 700;
@@ -491,17 +725,18 @@
     .style-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 5px;
     }
 
     .style-cell {
       background: var(--muted);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 6px 8px;
+      padding: 5px 7px;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .style-cell.full-span {
@@ -533,8 +768,338 @@
       width: 10px;
       height: 10px;
       border-radius: 2px;
-      border: 1px solid rgba(0,0,0,0.15);
+      border: 1px solid rgba(0,0,0,0.2);
       flex-shrink: 0;
+    }
+
+    /* ─── Page Design Tokens Section ───────────────────────────────────────── */
+    .badge-tokens {
+      font-size: 9.5px;
+      font-family: var(--font-mono);
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: var(--primary-subtle);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-weight: 600;
+    }
+
+    .btn-icon-subtle {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px 7px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--foreground);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s ease;
+      font-family: inherit;
+    }
+
+    .btn-icon-subtle:hover {
+      background: var(--background);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tokens-state {
+      padding: 20px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted-foreground);
+      font-size: 11px;
+    }
+
+    .tokens-state-title {
+      font-weight: 600;
+      color: var(--foreground);
+      font-size: 12px;
+    }
+
+    .tokens-state-desc {
+      font-size: 10.5px;
+      line-height: 1.4;
+      max-width: 260px;
+    }
+
+    .spinner-sm {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .tokens-content {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tokens-export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tokens-format-select-wrapper {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+
+    .tokens-select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 11px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .tokens-select:focus {
+      border-color: var(--primary);
+    }
+
+    .tokens-select:focus-visible {
+      border-color: var(--primary);
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .tokens-btn-group {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 300px) {
+      .tokens-format-select-wrapper {
+        flex: 1 1 100%;
+        width: 100%;
+      }
+      .tokens-btn-group {
+        width: 100%;
+      }
+      .tokens-btn-group .btn-token-action {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    .btn-token-action {
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--muted);
+      color: var(--foreground);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn-token-action:hover {
+      background: var(--primary-subtle);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .tokens-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .tokens-filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .token-filter-btn {
+      padding: 2px 7px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--muted-foreground);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+      font-family: inherit;
+    }
+
+    .token-filter-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .token-filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+    }
+
+    .tokens-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tokens-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .tokens-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    .token-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--muted);
+      gap: 8px;
+      transition: border-color 0.12s ease;
+    }
+
+    .token-item:hover {
+      border-color: var(--primary-border);
+    }
+
+    .token-item-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .token-indicator {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+      background: var(--background);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+    }
+
+    .token-swatch {
+      border: 1px solid rgba(0,0,0,0.25);
+    }
+
+    .token-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .token-name {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--foreground);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .token-val {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--muted-foreground);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .token-item-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .token-count-badge {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      padding: 1px 5px;
+      border-radius: 9999px;
+      background: var(--background);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+
+    .btn-token-copy-mini {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      padding: 2px 4px;
+      font-size: 10px;
+      cursor: pointer;
+      color: var(--muted-foreground);
+      transition: all 0.12s ease;
+      line-height: 1;
+    }
+
+    .btn-token-copy-mini:hover {
+      background: var(--background);
+      border-color: var(--border);
+      color: var(--primary);
+    }
+
+    .btn-token-copy-mini.copied {
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    .tokens-truncated-notice {
+      font-size: 10px;
+      color: var(--muted-foreground);
+      text-align: center;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
     }
 
     /* ─── Dedicated Export Section ─────────────────────────────────────────── */
@@ -547,9 +1112,9 @@
     }
 
     .btn-export {
-      padding: 8px 8px;
+      padding: 7px 8px;
       height: auto;
-      min-height: 36px;
+      min-height: 34px;
       background: var(--muted);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -583,12 +1148,18 @@
       filter: brightness(1.1);
     }
 
+    .btn-export.flash-success {
+      background: var(--success-subtle) !important;
+      border-color: var(--success-border) !important;
+      color: var(--success) !important;
+    }
+
     /* ─── Changelog Section ────────────────────────────────────────────────── */
     .changelog-list {
       padding: 8px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .changelog-item {
@@ -598,6 +1169,7 @@
     }
 
     .changelog-header {
+      width: 100%;
       background: var(--muted);
       padding: 6px 10px;
       display: flex;
@@ -606,16 +1178,34 @@
       font-weight: 600;
       font-size: 11px;
       cursor: pointer;
+      border: none;
+      color: var(--foreground);
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .changelog-header:hover {
+      background: var(--border);
+    }
+
+    .changelog-date {
+      font-weight: 400;
+      color: var(--muted-foreground);
+      font-size: 9px;
     }
 
     .changelog-body {
-      padding: 8px 10px;
+      padding: 7px 10px;
       font-size: 10px;
       color: var(--muted-foreground);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       line-height: 1.4;
+    }
+
+    .changelog-bullet {
+      word-break: break-word;
     }
 
     /* ─── Shortcuts List ────────────────────────────────────────────────────── */
@@ -654,7 +1244,7 @@
 
     /* ─── Footer ───────────────────────────────────────────────────────────── */
     .footer {
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-top: 1px solid var(--border);
       background: var(--muted);
       display: flex;
@@ -686,6 +1276,17 @@
   </style>
 </head>
 <body>
+  <!-- Header -->
+  <header class="header">
+    <div class="brand-group">
+      <img src="icons/icon48.png" alt="Element Picker Icon" class="brand-icon">
+      <span class="brand-title">Element Inspector</span>
+    </div>
+    <div class="header-actions">
+      <span class="badge-version" id="versionTag">v1.8.7</span>
+    </div>
+  </header>
+
   <!-- Main Scroll View -->
   <main class="main-content">
     <!-- OTA Update Alert Banner -->
@@ -701,12 +1302,12 @@
       </div>
       <div class="ota-actions">
         <button class="btn-ota-download" id="btnOtaDownload">
-          <span>📥 Download & Reload Extension</span>
+          <span>📥 Download &amp; Reload Extension</span>
         </button>
       </div>
     </div>
 
-    <!-- Controls Section: CTA Button -->
+    <!-- Controls Section: CTA Button & Snip -->
     <div class="controls-card">
       <button class="btn-cta-toggle" id="toggleBtn">
         <span id="btnLabel">Activate picker</span>
@@ -721,21 +1322,27 @@
       </button>
     </div>
 
-    <!-- Active Inspect Details Card (Deep Metrics) -->
+    <!-- Selected Element & Inspector Card -->
     <div class="section-card">
       <div class="section-header">
-        <span class="section-title">Selected Element</span>
-        <span id="tabStatusBadge" style="font-size: 9px; color: var(--muted-foreground); font-family: var(--font-mono);">Live DOM</span>
+        <div class="section-title-group">
+          <span class="section-title">Selected Element</span>
+        </div>
+        <span id="tabStatusBadge" class="tab-status-pill">Live DOM</span>
       </div>
       <div id="inspectContainer">
+        <!-- Empty State -->
         <div class="inspect-empty" id="inspectEmpty">
-          Klik elemen di halaman web setelah mengaktifkan picker untuk melihat computed styling dan metriks lengkap.
+          <div class="empty-icon-wrap">🔍</div>
+          <div>Aktifkan picker dan klik elemen di halaman web untuk memeriksa computed styles, box model, dan struktur DOM.</div>
         </div>
+
+        <!-- Active Inspect Workspace -->
         <div class="inspect-content" id="inspectContent" style="display: none;">
           <!-- Hierarchy Breadcrumbs -->
           <div class="breadcrumbs-container" id="breadcrumbsContainer">
             <div class="breadcrumbs-trail" id="breadcrumbsTrail">
-              <!-- Rendered via JS -->
+              <!-- Rendered safely via DOM -->
             </div>
             <div class="hierarchy-nav">
               <button class="btn-nav-step" id="btnNavParent" title="Pindah ke elemen Parent (Alt+↑)">
@@ -747,37 +1354,82 @@
             </div>
           </div>
 
-          <div class="tag-badge" id="inspectTag">&lt;div.container&gt;</div>
-          
-          <span class="metrics-group-label">Box Model & Layout</span>
+          <!-- Tag Identifier Badge -->
+          <div>
+            <span class="tag-badge" id="inspectTag">&lt;div&gt;</span>
+          </div>
+
+          <!-- Open Inspector Visual Box Model Diagram -->
+          <div class="box-model-card" id="boxModelContainer">
+            <div class="box-model-title-row">
+              <span>Box Model</span>
+              <span style="font-family: var(--font-mono); font-size: 8.5px;" id="boxSizingBadge">border-box</span>
+            </div>
+            <div class="box-model-diagram">
+              <div class="bm-box bm-margin">
+                <span class="bm-label bm-label-margin">margin</span>
+                <span class="bm-val bm-top" id="bmMarginTop">0</span>
+                <span class="bm-val bm-left" id="bmMarginLeft">0</span>
+
+                <div class="bm-box bm-border">
+                  <span class="bm-label bm-label-border">border</span>
+                  <span class="bm-val bm-top" id="bmBorderTop">0</span>
+                  <span class="bm-val bm-left" id="bmBorderLeft">0</span>
+
+                  <div class="bm-box bm-padding">
+                    <span class="bm-label bm-label-padding">padding</span>
+                    <span class="bm-val bm-top" id="bmPaddingTop">0</span>
+                    <span class="bm-val bm-left" id="bmPaddingLeft">0</span>
+
+                    <div class="bm-box bm-content">
+                      <span class="bm-center" id="bmContentDim">0 × 0</span>
+                    </div>
+
+                    <span class="bm-val bm-right" id="bmPaddingRight">0</span>
+                    <span class="bm-val bm-bottom" id="bmPaddingBottom">0</span>
+                  </div>
+
+                  <span class="bm-val bm-right" id="bmBorderRight">0</span>
+                  <span class="bm-val bm-bottom" id="bmBorderBottom">0</span>
+                </div>
+
+                <span class="bm-val bm-right" id="bmMarginRight">0</span>
+                <span class="bm-val bm-bottom" id="bmMarginBottom">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Style Group 1: Layout & Box Metrics -->
+          <span class="metrics-group-label">Layout &amp; Dimensions</span>
           <div class="style-grid">
             <div class="style-cell">
               <span class="style-label">Dimensions</span>
-              <span class="style-val" id="valDim">320 × 180 px</span>
+              <span class="style-val" id="valDim">0 × 0 px</span>
             </div>
             <div class="style-cell">
-              <span class="style-label">Display & Position</span>
-              <span class="style-val" id="valLayout">flex (relative)</span>
+              <span class="style-label">Display &amp; Position</span>
+              <span class="style-val" id="valLayout">block (static)</span>
             </div>
             <div class="style-cell">
               <span class="style-label">Padding</span>
-              <span class="style-val" id="valPadding">12px 16px</span>
+              <span class="style-val" id="valPadding">0px</span>
             </div>
             <div class="style-cell">
               <span class="style-label">Margin</span>
               <span class="style-val" id="valMargin">0px</span>
             </div>
             <div class="style-cell full-span">
-              <span class="style-label">Border & Radius</span>
-              <span class="style-val" id="valBorder">1px solid #e2e8f0 (8px)</span>
+              <span class="style-label">Border &amp; Radius</span>
+              <span class="style-val" id="valBorder">none (0px)</span>
             </div>
           </div>
 
-          <span class="metrics-group-label">Typography & Visuals</span>
+          <!-- Style Group 2: Typography & Visuals -->
+          <span class="metrics-group-label">Typography &amp; Visuals</span>
           <div class="style-grid">
             <div class="style-cell full-span">
               <span class="style-label">Font Family</span>
-              <span class="style-val" id="valFont">Inter (14px / 600)</span>
+              <span class="style-val" id="valFont">System (16px / 400)</span>
             </div>
             <div class="style-cell">
               <span class="style-label">Text Color</span>
@@ -798,10 +1450,103 @@
       </div>
     </div>
 
-    <!-- Dedicated Export Engine Section -->
-    <div class="section-card">
+    <!-- Page Design Tokens Section -->
+    <div class="section-card" id="tokensSection">
       <div class="section-header">
-        <span class="section-title">Export & Code Generator</span>
+        <div class="section-title-group">
+          <span class="section-title">Design Tokens</span>
+          <span class="badge-tokens" id="tokenStatsBadge">0 tokens</span>
+        </div>
+        <button class="btn-icon-subtle" id="btnRefreshTokens" title="Scan and refresh page tokens">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+            <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
+          </svg>
+          <span>Scan</span>
+        </button>
+      </div>
+
+      <div id="tokensContainer">
+        <!-- State 1: Loading -->
+        <div class="tokens-state" id="tokensLoading" style="display: none;">
+          <div class="spinner-sm"></div>
+          <div>Mengekstrak design tokens halaman...</div>
+        </div>
+
+        <!-- State 2: Restricted Tab -->
+        <div class="tokens-state" id="tokensRestricted" style="display: none;">
+          <div style="font-size: 20px;">🔒</div>
+          <div class="tokens-state-title">Halaman Terproteksi</div>
+          <div class="tokens-state-desc">Ekstensi browser tidak dapat mengakses halaman chrome:// atau internal browser URL.</div>
+        </div>
+
+        <!-- State 3: Error -->
+        <div class="tokens-state" id="tokensError" style="display: none;">
+          <div style="font-size: 20px;">⚠️</div>
+          <div class="tokens-state-title">Gagal Memindai Tokens</div>
+          <div class="tokens-state-desc" id="tokensErrorMsg">Tidak dapat mengekstrak tokens pada tab ini.</div>
+        </div>
+
+        <!-- State 4: Empty -->
+        <div class="tokens-state" id="tokensEmpty" style="display: none;">
+          <div style="font-size: 20px;">🎨</div>
+          <div class="tokens-state-title">Tidak Ada Token</div>
+          <div class="tokens-state-desc">Tidak ditemukan token warna, tipografi, atau spacing dari elemen DOM halaman ini.</div>
+        </div>
+
+        <!-- State 5: Ready / Success -->
+        <div class="tokens-content" id="tokensReady" style="display: none;">
+          <!-- Format Selector & Actions -->
+          <div class="tokens-export-bar">
+            <div class="tokens-format-select-wrapper">
+              <select id="tokenFormatSelect" class="tokens-select" aria-label="Format Ekspor Token">
+                <option value="css">CSS Variables (.css)</option>
+                <option value="tailwind">Tailwind Config (.js)</option>
+                <option value="json">JSON Tokens (.json)</option>
+                <option value="scss">SCSS Variables (.scss)</option>
+                <option value="w3c">W3C Design Tokens (.json)</option>
+                <option value="markdown">AI Markdown (.md)</option>
+              </select>
+            </div>
+            <div class="tokens-btn-group">
+              <button class="btn-token-action" id="btnCopyTokens" title="Copy semua token dalam format terpilih">
+                <span id="btnCopyTokensIcon">📋</span>
+                <span id="btnCopyTokensLabel">Copy</span>
+              </button>
+              <button class="btn-token-action" id="btnDownloadTokens" title="Unduh berkas design tokens">
+                <span>📥</span>
+                <span>Export</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="tokens-filter-row" id="tokensFilterTabs">
+            <button class="token-filter-btn active" data-filter="all">Semua</button>
+            <button class="token-filter-btn" data-filter="color">Colors</button>
+            <button class="token-filter-btn" data-filter="fontFamily">Fonts</button>
+            <button class="token-filter-btn" data-filter="fontSize">Font Sizes</button>
+            <button class="token-filter-btn" data-filter="spacing">Spacing</button>
+            <button class="token-filter-btn" data-filter="radius">Radius</button>
+          </div>
+
+          <!-- Token Rows List -->
+          <div class="tokens-list" id="tokensList">
+            <!-- Rendered safely via DOM -->
+          </div>
+
+          <!-- Truncated Notice -->
+          <div class="tokens-truncated-notice" id="tokensTruncatedNotice" style="display: none;">
+            <span>Menampilkan 50 token pertama. Semua token disertakan saat Copy/Export.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dedicated Export Engine Section -->
+    <div class="section-card" id="exportSection">
+      <div class="section-header">
+        <span class="section-title">Export &amp; Code Generator</span>
       </div>
       <div class="export-grid">
         <button class="btn-export" id="actCopyHtml" title="Copy clean HTML element">
@@ -825,7 +1570,7 @@
         <button class="btn-export" id="actCopyText" title="Copy text content only">
           <span>T</span><span>Text</span>
         </button>
-        <button class="btn-export zip-action" id="actSaveZip" title="Download standalone HTML, CSS & screenshot in ZIP">
+        <button class="btn-export zip-action" id="actSaveZip" title="Download standalone HTML, CSS &amp; screenshot in ZIP">
           <span>📦</span><span>Export Full Standalone ZIP</span>
         </button>
       </div>
@@ -856,23 +1601,24 @@
       </div>
     </div>
 
-    <!-- Version Changelog Accordion (Paling Bawah) -->
+    <!-- Version Changelog Accordion -->
     <div class="section-card">
       <div class="section-header">
         <span class="section-title">Version Changelog</span>
       </div>
       <div class="changelog-list" id="changelogList">
-        <!-- Rendered via JS -->
+        <!-- Rendered safely via DOM -->
       </div>
     </div>
   </main>
 
   <!-- Footer with Check Update Action -->
   <footer class="footer">
-    <button class="btn-check-update" id="btnCheckUpdate">v1.8.6 (Cek Update)</button>
+    <button class="btn-check-update" id="btnCheckUpdate">v1.8.7 (Cek Update)</button>
     <span id="updateStatusText">© 2026 ohmynirwana</span>
   </footer>
 
+  <script src="lib/design-tokens.js"></script>
   <script src="sidepanel.js"></script>
 </body>
 </html>

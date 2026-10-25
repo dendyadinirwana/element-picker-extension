@@ -1,59 +1,78 @@
 // Element Picker background service worker
 
-// Side Panel behavior: open panel on extension icon click
-chrome.sidePanel
-  ?.setPanelBehavior({ openPanelOnActionClick: true })
-  ?.catch((err) => console.warn('sidePanel behavior error:', err));
+function isRestrictedUrl(url) {
+  if (!url) return true;
+  const lower = String(url).toLowerCase();
+  return (
+    lower.startsWith('chrome://') ||
+    lower.startsWith('chrome-extension://') ||
+    lower.startsWith('devtools://') ||
+    lower.startsWith('edge://') ||
+    lower.startsWith('about:') ||
+    lower.startsWith('view-source:') ||
+    lower.includes('chrome.google.com/webstore') ||
+    lower.includes('chromewebstore.google.com')
+  );
+}
+
+// Side Panel behavior: keep available as fallback, but do NOT open on toolbar action click
+if (typeof chrome !== 'undefined' && chrome.sidePanel?.setPanelBehavior) {
+  chrome.sidePanel
+    .setPanelBehavior({ openPanelOnActionClick: false })
+    .catch((err) => console.warn('sidePanel behavior error:', err));
+}
 
 // Context menu setup
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.sidePanel
-    ?.setPanelBehavior({ openPanelOnActionClick: true })
-    ?.catch(() => {});
+if (typeof chrome !== 'undefined' && chrome.runtime?.onInstalled) {
+  chrome.runtime.onInstalled.addListener(() => {
+    chrome.sidePanel
+      ?.setPanelBehavior({ openPanelOnActionClick: false })
+      ?.catch(() => {});
 
-  chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: 'ep-copy-text',
-      title: 'Copy element as Text',
-      contexts: ['all']
-    });
-    chrome.contextMenus.create({
-      id: 'ep-copy-html',
-      title: 'Copy element as HTML',
-      contexts: ['all']
-    });
-    chrome.contextMenus.create({
-      id: 'ep-copy-jsx',
-      title: 'Copy element as JSX',
-      contexts: ['all']
-    });
-    chrome.contextMenus.create({
-      id: 'ep-copy-selector',
-      title: 'Copy CSS Selector',
-      contexts: ['all']
-    });
-    chrome.contextMenus.create({
-      id: 'ep-copy-screenshot',
-      title: 'Copy Screenshot to Clipboard',
-      contexts: ['all']
-    });
-    chrome.contextMenus.create({
-      id: 'ep-save',
-      title: 'Save selected element as ZIP',
-      contexts: ['all']
-    });
-    chrome.contextMenus.create({
-      id: 'ep-separator',
-      type: 'separator',
-      contexts: ['all']
-    });
-    chrome.contextMenus.create({
-      id: 'ep-toggle',
-      title: 'Enable Element Picker',
-      contexts: ['all']
+    chrome.contextMenus.removeAll(() => {
+      chrome.contextMenus.create({
+        id: 'ep-copy-text',
+        title: 'Copy element as Text',
+        contexts: ['all']
+      });
+      chrome.contextMenus.create({
+        id: 'ep-copy-html',
+        title: 'Copy element as HTML',
+        contexts: ['all']
+      });
+      chrome.contextMenus.create({
+        id: 'ep-copy-jsx',
+        title: 'Copy element as JSX',
+        contexts: ['all']
+      });
+      chrome.contextMenus.create({
+        id: 'ep-copy-selector',
+        title: 'Copy CSS Selector',
+        contexts: ['all']
+      });
+      chrome.contextMenus.create({
+        id: 'ep-copy-screenshot',
+        title: 'Copy Screenshot to Clipboard',
+        contexts: ['all']
+      });
+      chrome.contextMenus.create({
+        id: 'ep-save',
+        title: 'Save selected element as ZIP',
+        contexts: ['all']
+      });
+      chrome.contextMenus.create({
+        id: 'ep-separator',
+        type: 'separator',
+        contexts: ['all']
+      });
+      chrome.contextMenus.create({
+        id: 'ep-toggle',
+        title: 'Enable Element Picker',
+        contexts: ['all']
+      });
     });
   });
-});
+}
 
 async function getPickerState(tabId) {
   if (!tabId) return false;
@@ -79,6 +98,14 @@ async function syncBadgeAndMenu(tabId) {
   try {
     const tab = await chrome.tabs.get(tabId).catch(() => null);
     if (!tab) return;
+
+    if (tab.url && isRestrictedUrl(tab.url)) {
+      await chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
+      chrome.contextMenus.update('ep-toggle', {
+        title: 'Enable Element Picker'
+      }, () => void chrome.runtime.lastError);
+      return;
+    }
 
     const isActive = await getPickerState(tabId);
     
@@ -111,11 +138,20 @@ function sendPickerMessage(tabId, enabled) {
   }
 }
 
-async function togglePickerForTab(tabId) {
+async function togglePickerForTab(tabId, tabObj = null) {
   if (!tabId) return false;
   try {
-    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    let tab = tabObj;
+    if (!tab || !tab.url) {
+      tab = await chrome.tabs.get(tabId).catch(() => null);
+    }
     if (!tab) return false;
+
+    if (tab.url && isRestrictedUrl(tab.url)) {
+      await setPickerState(tabId, false);
+      await syncBadgeAndMenu(tabId);
+      return false;
+    }
 
     const isActive = await getPickerState(tabId);
     const newState = !isActive;
@@ -128,40 +164,46 @@ async function togglePickerForTab(tabId) {
   }
 }
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === 'getInitialState') {
-    const tabId = sender.tab?.id;
-    if (!tabId) {
-      sendResponse({ isActive: false });
-      return false;
-    }
-    getPickerState(tabId)
-      .then((isActive) => {
-        sendResponse({ isActive });
-        syncBadgeAndMenu(tabId).catch(() => {});
-      })
-      .catch(() => {
+if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.action === 'getInitialState') {
+      const tabId = sender.tab?.id;
+      if (!tabId) {
         sendResponse({ isActive: false });
-      });
-    return true;
-  }
-
-  if (message.action === 'quickToggle') {
-    chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
-      try {
-        const tabId = tabs[0]?.id;
-        if (!tabId) {
-          sendResponse({ success: false, error: 'No active tab' });
-          return;
-        }
-        const newState = await togglePickerForTab(tabId);
-        sendResponse({ success: true, newState });
-      } catch (err) {
-        sendResponse({ success: false, error: err?.message || 'Toggle failed' });
+        return false;
       }
-    });
-    return true;
-  }
+      getPickerState(tabId)
+        .then((isActive) => {
+          sendResponse({ isActive });
+          syncBadgeAndMenu(tabId).catch(() => {});
+        })
+        .catch(() => {
+          sendResponse({ isActive: false });
+        });
+      return true;
+    }
+
+    if (message.action === 'quickToggle') {
+      chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
+        try {
+          const tab = tabs[0];
+          const tabId = tab?.id;
+          if (!tabId) {
+            sendResponse({ success: false, error: 'No active tab' });
+            return;
+          }
+          if (tab.url && isRestrictedUrl(tab.url)) {
+            sendResponse({ success: false, error: 'Restricted page cannot be inspected', restricted: true });
+            return;
+          }
+          const newState = await togglePickerForTab(tabId);
+          sendResponse({ success: true, newState });
+        } catch (err) {
+          sendResponse({ success: false, error: err?.message || 'Toggle failed' });
+        }
+      });
+      return true;
+    }
 
   if (message.action === 'togglePickerFromContentShortcut') {
     const tabId = sender.tab?.id;
@@ -218,59 +260,82 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 });
+}
 
 // Tab lifecycle
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  if (changeInfo.status === 'complete' && tab?.url && !tab.url.startsWith('chrome://')) {
+if (typeof chrome !== 'undefined' && chrome.tabs?.onUpdated) {
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    if (changeInfo.status === 'complete' && tab?.url && !isRestrictedUrl(tab.url)) {
+      syncBadgeAndMenu(tabId).catch(() => {});
+    }
+  });
+}
+
+if (typeof chrome !== 'undefined' && chrome.tabs?.onActivated) {
+  chrome.tabs.onActivated.addListener(({ tabId }) => {
     syncBadgeAndMenu(tabId).catch(() => {});
-  }
-});
+  });
+}
 
-chrome.tabs.onActivated.addListener(({ tabId }) => {
-  syncBadgeAndMenu(tabId).catch(() => {});
-});
-
-chrome.tabs.onRemoved.addListener((tabId) => {
-  try {
-    chrome.storage.local.remove([`picker_active_${tabId}`]);
-  } catch {
-    // Ignore
-  }
-});
-
-// Commands
-chrome.commands.onCommand.addListener((command) => {
-  if (command === 'toggle-picker') {
-    chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
-      try {
-        const tabId = tabs[0]?.id;
-        if (tabId) {
-          await togglePickerForTab(tabId);
-        }
-      } catch {
-        // Ignore
-      }
-    });
-  }
-});
-
-// Context menu click
-chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (!tab?.id) return;
-
-  if (info.menuItemId === 'ep-toggle') {
-    togglePickerForTab(tab.id).catch(() => {});
-  } else {
+if (typeof chrome !== 'undefined' && chrome.tabs?.onRemoved) {
+  chrome.tabs.onRemoved.addListener((tabId) => {
     try {
-      chrome.tabs.sendMessage(tab.id, {
-        action: 'contextMenuAction',
-        menuItemId: info.menuItemId
-      }, () => void chrome.runtime.lastError);
+      chrome.storage.local.remove([`picker_active_${tabId}`]);
     } catch {
       // Ignore
     }
-  }
-});
+  });
+}
+
+// Commands
+if (typeof chrome !== 'undefined' && chrome.commands?.onCommand) {
+  chrome.commands.onCommand.addListener((command) => {
+    if (command === 'toggle-picker') {
+      chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
+        try {
+          const tabId = tabs[0]?.id;
+          if (tabId) {
+            await togglePickerForTab(tabId);
+          }
+        } catch {
+          // Ignore
+        }
+      });
+    }
+  });
+}
+
+// Toolbar action icon click: toggle in-page floating inspector
+if (typeof chrome !== 'undefined' && chrome.action?.onClicked) {
+  chrome.action.onClicked.addListener(async (tab) => {
+    if (!tab?.id) return;
+    try {
+      await togglePickerForTab(tab.id, tab);
+    } catch {
+      // Ignore
+    }
+  });
+}
+
+// Context menu click
+if (typeof chrome !== 'undefined' && chrome.contextMenus?.onClicked) {
+  chrome.contextMenus.onClicked.addListener((info, tab) => {
+    if (!tab?.id) return;
+
+    if (info.menuItemId === 'ep-toggle') {
+      togglePickerForTab(tab.id).catch(() => {});
+    } else {
+      try {
+        chrome.tabs.sendMessage(tab.id, {
+          action: 'contextMenuAction',
+          menuItemId: info.menuItemId
+        }, () => void chrome.runtime.lastError);
+      } catch {
+        // Ignore
+      }
+    }
+  });
+}
 
 // ZIP Generator
 async function createAndDownloadZip(pngDataUrl, htmlContent, baseName) {
@@ -405,3 +470,14 @@ const crc32Table = (() => {
   }
   return table;
 })();
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    isRestrictedUrl,
+    getPickerState,
+    setPickerState,
+    syncBadgeAndMenu,
+    togglePickerForTab,
+    sendPickerMessage
+  };
+}
