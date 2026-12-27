@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
-const repoPath = '/Users/dendyadinirwana/Library/Mobile Documents/com~apple~CloudDocs/Documents/Chrome extension/element-picker-extension';
+const repoPath = path.resolve(__dirname, '..');
 const DesignTokens = require(path.join(repoPath, 'lib/design-tokens.js'));
 
 // Make DesignTokens globally available as it would be when injected via content_scripts
